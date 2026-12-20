@@ -1,0 +1,6 @@
+SSM Shop Invoice #1001
+======================
+Item:    Laptop Pro 15"
+Price:   $1,299.99
+Date:    2024-11-15
+Status:  Paid

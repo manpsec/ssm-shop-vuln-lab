@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Downloads{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-header fw-semibold"><i class="bi bi-cloud-download me-1"></i>File Downloads</div>
+      <div class="card-body">
+
+        {% if error %}
+        <div class="alert alert-warning small">{{ error }}</div>
+        {% endif %}
+
+        <p class="text-muted small">Download order invoices and documents.</p>
+
+        <div class="list-group mb-4">
+          <a href="/download?file=invoice_1.txt" class="list-group-item list-group-item-action d-flex justify-content-between">
+            <span><i class="bi bi-file-text me-2"></i>Invoice #1001</span>
+            <span class="text-muted small">invoice_1.txt</span>
+          </a>
+          <a href="/download?file=invoice_2.txt" class="list-group-item list-group-item-action d-flex justify-content-between">
+            <span><i class="bi bi-file-text me-2"></i>Invoice #1002</span>
+            <span class="text-muted small">invoice_2.txt</span>
+          </a>
+        </div>
+
+        <div class="card bg-light">
+          <div class="card-body small">
+            <h6 class="fw-semibold">Custom File Download</h6>
+            <form method="GET" action="/download" class="d-flex gap-2">
+              <input type="text" name="file" class="form-control form-control-sm"
+                     placeholder="Enter filename">
+              <button type="submit" class="btn btn-secondary btn-sm">Download</button>
+            </form>
+            <div class="form-text">Enter a valid filename to download.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

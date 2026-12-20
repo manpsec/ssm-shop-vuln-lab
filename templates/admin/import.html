@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}XML Import{% endblock %}
+{% block content %}
+
+<h4 class="fw-bold mb-1"><i class="bi bi-file-earmark-code me-2 text-warning"></i>Import Products</h4>
+<p class="text-muted small mb-4">Bulk import products from an XML file.</p>
+
+<div class="row g-4">
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-header fw-semibold">Upload XML</div>
+      <div class="card-body">
+        <!-- Vuln #15 — XXE: XML parsed without disabling external entity resolution -->
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">XML Data</label>
+            <textarea name="xml_data" class="form-control font-monospace" rows="12"
+                      placeholder="Paste XML here…"><?xml version="1.0"?>
+<products>
+  <product>
+    <name>Example Product</name>
+    <price>99.99</price>
+  </product>
+</products></textarea>
+          </div>
+          <button type="submit" class="btn btn-warning"><i class="bi bi-upload me-1"></i>Import</button>
+        </form>
+        {% if result %}
+        <div class="alert alert-info mt-3 small font-monospace">{{ result }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-5">
+    <div class="card bg-light">
+      <div class="card-body small text-muted">
+        <h6 class="fw-semibold text-dark">XML Format</h6>
+        <p>Upload a valid XML file with product entries. Each product must have a <code>name</code> and <code>price</code> field.</p>
+        <p class="mb-0">Only standard XML format is supported. Contact admin for the schema.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

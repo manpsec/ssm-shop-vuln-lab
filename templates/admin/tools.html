@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Network Tools{% endblock %}
+{% block content %}
+
+<h4 class="fw-bold mb-1"><i class="bi bi-terminal me-2 text-warning"></i>Network Diagnostics</h4>
+<p class="text-muted small mb-4">Internal diagnostic tools for network troubleshooting.</p>
+
+<div class="row g-4">
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-header fw-semibold">Run Diagnostic</div>
+      <div class="card-body">
+        <!-- Vuln #5 — Command injection: target input passed directly to shell -->
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Tool</label>
+            <select name="tool" class="form-select">
+              <option value="ping">ping</option>
+              <option value="nslookup">nslookup</option>
+              <option value="curl">curl</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Target</label>
+            <input type="text" name="target" class="form-control font-monospace"
+                   placeholder="e.g.  google.com  or  8.8.8.8"
+                   value="" autofocus>
+            <div class="form-text">
+              Hostname, IP, or URL. Input is passed directly to the system command.
+            </div>
+          </div>
+          <button type="submit" class="btn btn-warning"><i class="bi bi-play-circle me-1"></i>Run</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-5">
+    <div class="card bg-light">
+      <div class="card-body small text-muted">
+        <h6 class="fw-semibold text-dark">Usage</h6>
+        <p>Enter a valid hostname or IP address to run the selected diagnostic tool.</p>
+        <p>Supported: <code>ping</code>, <code>nslookup</code>, <code>curl</code></p>
+        <p class="mb-0">Results are shown below the form after submission.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if result is not none %}
+<div class="card mt-4">
+  <div class="card-header small fw-semibold">Output</div>
+  <div class="card-body p-0">
+    <pre class="terminal m-0 rounded-0 rounded-bottom">{{ result }}</pre>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

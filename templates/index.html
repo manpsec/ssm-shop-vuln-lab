@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+
+<div class="hero text-white p-5 mb-4">
+  <div class="row align-items-center">
+    <div class="col-lg-8">
+      <h1 class="display-5 fw-bold">Welcome to SSM Shop</h1>
+      <p class="lead mb-3">Your one-stop shop for electronics, networking gear & security products.</p>
+      <a href="/products" class="btn btn-light me-2"><i class="bi bi-grid me-1"></i>Browse All</a>
+      <a href="/register" class="btn btn-outline-light">Get Started</a>
+    </div>
+    <div class="col-lg-4 text-center d-none d-lg-block">
+      <i class="bi bi-bag-check" style="font-size:7rem;opacity:.35;"></i>
+    </div>
+  </div>
+</div>
+
+<!-- Category filter — SQL injection via ?category= -->
+<div class="mb-4 d-flex flex-wrap gap-2">
+  <a href="/" class="btn btn-outline-secondary btn-sm {% if not category %}active{% endif %}">All</a>
+  <a href="/?category=electronics"  class="btn btn-outline-primary btn-sm {% if category=='electronics' %}active{% endif %}">Electronics</a>
+  <a href="/?category=security"     class="btn btn-outline-danger  btn-sm {% if category=='security'    %}active{% endif %}">Security</a>
+  <a href="/?category=accessories"  class="btn btn-outline-success btn-sm {% if category=='accessories' %}active{% endif %}">Accessories</a>
+  <a href="/?category=networking"   class="btn btn-outline-info   btn-sm {% if category=='networking'   %}active{% endif %}">Networking</a>
+</div>
+
+<div class="row g-4">
+{% for p in products %}
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100">
+      <div class="card-body d-flex flex-column">
+        <div class="text-center mb-3 py-4 rounded" style="background:{{ p['gradient'] }};">
+          <i class="bi {{ p['icon'] }}" style="font-size:3.5rem;color:rgba(255,255,255,0.9);"></i>
+        </div>
+        <h6 class="card-title">{{ p['name'] }}</h6>
+        <p class="card-text small text-muted flex-grow-1">{{ p['description'] }}</p>
+        <div class="d-flex justify-content-between align-items-center mt-auto pt-2">
+          <span class="fw-bold text-primary">${{ '%.2f'|format(p['price']) }}</span>
+          <a href="/product/{{ p['id'] }}" class="btn btn-primary btn-sm">View</a>
+        </div>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="col"><div class="alert alert-info">No products found.</div></div>
+{% endfor %}
+</div>
+{% endblock %}

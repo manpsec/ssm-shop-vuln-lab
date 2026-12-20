@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+
+<div class="d-flex align-items-center mb-4 gap-3">
+  <h4 class="fw-bold mb-0"><i class="bi bi-shield-shaded me-2 text-warning"></i>Admin Dashboard</h4>
+  {% if not is_auth %}
+  <span class="badge bg-danger">Access Restricted</span>
+  {% else %}
+  <span class="badge bg-success">Authenticated</span>
+  {% endif %}
+</div>
+
+{% if not is_auth %}
+<div class="alert alert-danger">
+  <strong>403 Forbidden.</strong> You do not have permission to access this page.
+</div>
+{% else %}
+
+<div class="row g-4 mb-4">
+  <div class="col-md-3"><div class="card text-center p-3"><div class="text-warning fs-2"><i class="bi bi-people"></i></div><div class="fw-bold">{{ users|length }}</div><div class="small text-muted">Users</div></div></div>
+  <div class="col-md-3"><div class="card text-center p-3"><div class="text-info fs-2"><i class="bi bi-receipt"></i></div><div class="fw-bold">{{ orders|length }}</div><div class="small text-muted">Orders</div></div></div>
+  <div class="col-md-3"><div class="card text-center p-3"><div class="text-success fs-2"><i class="bi bi-terminal"></i></div><div class="fw-bold">Tools</div><div class="small text-muted"><a href="/manage/diagnostics">Diagnostics</a></div></div></div>
+  <div class="col-md-3"><div class="card text-center p-3"><div class="text-danger fs-2"><i class="bi bi-file-earmark-code"></i></div><div class="fw-bold">Import</div><div class="small text-muted"><a href="/manage/data">Data Import</a></div></div></div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header fw-semibold">All Users</div>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover mb-0 small">
+      <thead class="table-light"><tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Balance</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u['id'] }}</td>
+        <td><a href="/profile?uid={{ u['id'] }}">{{ u['username'] }}</a></td>
+        <td>{{ u['email'] }}</td>
+        <td><span class="badge {% if u['role']=='admin' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ u['role'] }}</span></td>
+        <td>${{ '%.2f'|format(u['balance']) }}</td>
+        <td><span class="badge bg-success">Active</span></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header fw-semibold">Recent Orders</div>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover mb-0 small">
+      <thead class="table-light"><tr><th>#</th><th>User</th><th>Total</th><th>Status</th><th>Notes</th></tr></thead>
+      <tbody>
+      {% for o in orders %}
+      <tr>
+        <td><a href="/orders/{{ o['id'] }}" class="font-monospace">#{{ o['id'] }}</a></td>
+        <td>uid={{ o['user_id'] }}</td>
+        <td>${{ '%.2f'|format(o['total']) }}</td>
+        <td>{{ o['status'] }}</td>
+        <td class="text-danger">{{ o['notes'] }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

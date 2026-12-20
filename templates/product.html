@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}{{ product['name'] }}{% endblock %}
+{% block content %}
+
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="/">Home</a></li>
+    <li class="breadcrumb-item"><a href="/products">Products</a></li>
+    <li class="breadcrumb-item active">{{ product['name'] }}</li>
+  </ol>
+</nav>
+
+<div class="row g-4 mb-5">
+  <div class="col-md-4">
+    <div class="card text-center p-5" style="background:{{ product['gradient'] }};">
+      <i class="bi {{ product['icon'] }}" style="font-size:7rem;color:rgba(255,255,255,0.9);"></i>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <h2 class="fw-bold">{{ product['name'] }}</h2>
+    <span class="badge bg-secondary mb-2">{{ product['category'] }}</span>
+    <p class="text-muted">{{ product['description'] }}</p>
+    <h3 class="text-primary fw-bold">${{ '%.2f'|format(product['price']) }}</h3>
+    <p class="text-muted small">In stock: {{ product['stock'] }} units</p>
+    {% if session.get('user_id') %}
+    <form method="POST" action="/cart/add" class="d-flex gap-2 mt-3">
+      <input type="hidden" name="product_id" value="{{ product['id'] }}">
+      <input type="number" name="qty" class="form-control" style="width:90px;" value="1" min="1">
+      <button type="submit" class="btn btn-primary"><i class="bi bi-cart-plus me-1"></i>Add to Cart</button>
+    </form>
+    {% else %}
+    <a href="/login" class="btn btn-primary mt-3">Login to Purchase</a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Reviews section — Stored XSS via review content -->
+<h5 class="fw-bold mb-3"><i class="bi bi-star-half me-1"></i>Customer Reviews ({{ reviews|length }})</h5>
+
+{% for r in reviews %}
+<div class="card mb-3">
+  <div class="card-body">
+    <div class="d-flex justify-content-between mb-2">
+      <span class="fw-semibold small">{{ r['username'] }}</span>
+      <div>
+        {% for i in range(r['rating']|int) %}<i class="bi bi-star-fill text-warning small"></i>{% endfor %}
+        <span class="text-muted small ms-1">{{ r['created_at'][:10] }}</span>
+      </div>
+    </div>
+    <!-- Vuln #2 — Stored XSS: review content rendered without escaping -->
+    <div>{{ r['content'] | safe }}</div>
+  </div>
+</div>
+{% else %}
+<p class="text-muted small">No reviews yet. Be the first!</p>
+{% endfor %}
+
+{% if session.get('user_id') %}
+<div class="card mt-3">
+  <div class="card-header fw-semibold small">Write a Review</div>
+  <div class="card-body">
+    <form method="POST" action="/product/{{ product['id'] }}/review">
+      <div class="mb-3">
+        <label class="form-label small">Rating</label>
+        <select name="rating" class="form-select form-select-sm" style="width:120px;">
+          <option value="5">★★★★★ 5</option>
+          <option value="4">★★★★  4</option>
+          <option value="3">★★★   3</option>
+          <option value="2">★★    2</option>
+          <option value="1">★     1</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label small">Review (HTML allowed)</label>
+        <textarea name="content" class="form-control" rows="3" placeholder="Share your experience…"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Submit Review</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

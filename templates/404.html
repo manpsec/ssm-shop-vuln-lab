@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}404 Not Found{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <div style="font-size:6rem;color:#dee2e6;">404</div>
+  <h4 class="fw-bold">Page Not Found</h4>
+  <!-- Vuln #3 — Reflected XSS: path reflected without escaping -->
+  <p class="text-muted">The path <code>{{ path | safe }}</code> does not exist.</p>
+  <a href="/" class="btn btn-primary mt-2">Go Home</a>
+</div>
+{% endblock %}

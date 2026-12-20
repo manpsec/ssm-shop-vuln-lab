@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}My Orders{% endblock %}
+{% block content %}
+
+<h4 class="fw-bold mb-4"><i class="bi bi-receipt me-2"></i>Order History</h4>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr><th>Order #</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+      {% for o in orders %}
+        <tr>
+          <td class="fw-semibold font-monospace small">{{ o['ref'] }}</td>
+          <td class="small text-muted">{{ o['created_at'][:10] }}</td>
+          <td class="small text-muted">{{ o['items'][:40] }}…</td>
+          <td>${{ '%.2f'|format(o['total']) }}</td>
+          <td><span class="badge bg-success">{{ o['status'] }}</span></td>
+          <td>
+              <a href="/orders/{{ o['ref'] }}" class="btn btn-outline-secondary btn-sm">Details</a>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No orders yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

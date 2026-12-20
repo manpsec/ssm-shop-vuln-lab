@@ -1,0 +1,6 @@
+SSM Shop Invoice #1002
+======================
+Item:    Wireless Headphones
+Price:   $299.99
+Date:    2024-11-20
+Status:  Paid

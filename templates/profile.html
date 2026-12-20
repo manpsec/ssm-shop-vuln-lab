@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Profile — {{ user['username'] }}{% endblock %}
+{% block content %}
+
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card text-center p-4">
+      <div class="mb-3"><i class="bi bi-person-circle" style="font-size:5rem;color:#0d6efd;"></i></div>
+      <h5 class="fw-bold">{{ user['username'] }}</h5>
+      <span class="badge {% if user['role']=='admin' %}bg-warning text-dark{% else %}bg-secondary{% endif %} mb-2">
+        {{ user['role'] }}
+      </span>
+      <p class="text-muted small">{{ user['email'] }}</p>
+      <p class="text-muted small">Balance: <strong class="text-success">${{ '%.2f'|format(user['balance']) }}</strong></p>
+      <!-- Vuln #2 — Stored XSS: bio rendered without escaping -->
+      <div class="text-muted small border rounded p-2 mt-2 text-start" id="user-bio">{{ user['bio'] | safe }}</div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    {% if own %}
+    <!-- Vuln #6 — CSRF: profile update with no CSRF token -->
+    <div class="card mb-4">
+      <div class="card-header fw-semibold">Edit Profile</div>
+      <div class="card-body">
+        <form method="POST" action="/profile">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Email</label>
+            <input type="email" name="email" class="form-control" value="{{ user['email'] or '' }}">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Bio <span class="text-muted">(HTML supported)</span></label>
+            <textarea name="bio" class="form-control" rows="3">{{ user['bio'] or '' }}</textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Vuln #6 — CSRF: funds transfer with no CSRF token -->
+    <div class="card">
+      <div class="card-header fw-semibold">Transfer Funds</div>
+      <div class="card-body">
+        <form method="POST" action="/profile/transfer" class="row g-3">
+          <div class="col-md-5">
+            <label class="form-label small fw-semibold">Recipient Username</label>
+            <input type="text" name="recipient" class="form-control" required placeholder="e.g. alice">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Amount ($)</label>
+            <input type="number" name="amount" class="form-control" step="0.01" min="0.01" required placeholder="50.00">
+          </div>
+          <div class="col-md-3 d-flex align-items-end">
+            <button type="submit" class="btn btn-warning w-100">Transfer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+      Viewing profile of <strong>{{ user['username'] }}</strong>
+      (uid={{ user['id'] }})
+    </div>
+    {% endif %}
+
+    <!-- IDOR: view any user profile by ?uid= -->
+    <div class="card mt-4 bg-light">
+      <div class="card-body small">
+        <h6 class="fw-semibold">User Lookup</h6>
+        <form method="GET" action="/profile" class="d-flex gap-2">
+          <input type="number" name="uid" class="form-control form-control-sm" placeholder="User ID" style="width:120px;">
+          <button type="submit" class="btn btn-outline-secondary btn-sm">View Profile</button>
+        </form>
+        <div class="form-text">View any user profile by their ID.</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}500 Server Error{% endblock %}
+{% block content %}
+<div class="py-4">
+  <h4 class="fw-bold text-danger"><i class="bi bi-exclamation-triangle me-2"></i>500 — Internal Server Error</h4>
+  <p class="text-muted">{{ error }}</p>
+  <!-- Vuln #16 — Full traceback exposed in production -->
+  {% if trace %}
+  <pre class="terminal">{{ trace }}</pre>
+  {% endif %}
+  <a href="/" class="btn btn-secondary mt-3">Return Home</a>
+</div>
+{% endblock %}
